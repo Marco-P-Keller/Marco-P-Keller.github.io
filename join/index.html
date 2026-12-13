@@ -101,6 +101,7 @@
   .toast { min-height: 22px; margin-top: 12px; font-size: 14px; color: var(--soft); }
   footer { margin-top: 28px; font-size: 12px; color: rgba(252, 212, 224, 0.65); }
   footer a { color: inherit; }
+  .note { margin: 14px 4px 0; font-size: 14px; line-height: 1.45; color: var(--text-2); }
   .hidden { display: none; }
 </style>
 </head>
@@ -116,6 +117,7 @@
     <div class="code" id="code">······</div>
     <a class="btn primary" id="getApp" href="https://apps.apple.com/app/id6754918119">Copy code &amp; get the app</a>
     <a class="btn ghost" id="openApp" href="#">I already have HeartDistance</a>
+    <p class="note hidden" id="androidNote"></p>
     <div class="toast" id="toast" aria-live="polite"></div>
     <ol id="steps">
       <li><b>Get HeartDistance</b> — it's free.</li>
@@ -140,47 +142,87 @@
   var params = new URLSearchParams(location.search);
   var code = (params.get("c") || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
   var name = (params.get("n") || "").trim().slice(0, 20);
-  var de = (navigator.language || "").toLowerCase().indexOf("de") === 0;
+  var ANDROID_LIVE = false; // true, sobald HeartDistance bei Google Play veröffentlicht ist
+  var PLAY = "https://play.google.com/store/apps/details?id=com.connexa.heartdistance";
+  var android = /Android/i.test(navigator.userAgent || "");
+  var lang = (navigator.language || "en").toLowerCase().slice(0, 2);
 
-  var t = de ? {
-    whisper: "ein Faden wartet auf dich",
-    title: name ? name + " lädt dich zu HeartDistance ein" : "Du bist zu HeartDistance eingeladen",
-    lead: "Fotos und die Distanz zwischen euch – direkt auf eurem Home-Bildschirm.",
-    codeLabel: "Euer Code",
-    getApp: "Code kopieren & App laden",
-    openApp: "Ich habe HeartDistance schon",
-    copied: "Code kopiert ✓",
-    steps: [
-      "<b>HeartDistance laden</b> – kostenlos.",
-      "Öffnen und <b>„Ich habe einen Code“</b> tippen.",
-      "<b>Einfügen</b> tippen – und ihr seid verbunden."
-    ],
-    plain: "HeartDistance laden",
-    privacy: "Datenschutz",
-    docTitle: "HeartDistance – du bist eingeladen"
-  } : {
-    whisper: "a thread is waiting for you",
-    title: name ? name + " invited you to HeartDistance" : "You're invited to HeartDistance",
-    lead: "Their photos and the distance between you — right on your Home Screen.",
-    codeLabel: "Your code",
-    getApp: "Copy code & get the app",
-    openApp: "I already have HeartDistance",
-    copied: "Code copied ✓",
-    steps: [
-      "<b>Get HeartDistance</b> — it's free.",
-      "Open it and tap <b>“I have a code”</b>.",
-      "Tap <b>Paste</b> — and you're connected."
-    ],
-    plain: "Get HeartDistance",
-    privacy: "Privacy",
-    docTitle: "HeartDistance — you're invited"
+  var T = {
+    en: {
+      whisper: "a thread is waiting for you",
+      title: function (n) { return n ? n + " invited you to HeartDistance" : "You're invited to HeartDistance"; },
+      lead: "Their photos and the distance between you — right on your Home Screen.",
+      codeLabel: "Your code", getApp: "Copy code & get the app", openApp: "I already have HeartDistance",
+      copied: "Code copied ✓",
+      steps: ["<b>Get HeartDistance</b> — it's free.", "Open it and tap <b>“I have a code”</b>.", "Tap <b>Paste</b> — and you're connected."],
+      plain: "Get HeartDistance", privacy: "Privacy", docTitle: "HeartDistance — you're invited",
+      androidSoon: "HeartDistance for Android is in review at Google Play and will be out in a few days. Keep this link: then this button takes you straight there.",
+      androidSoonBtn: "Android version coming soon"
+    },
+    de: {
+      whisper: "ein Faden wartet auf dich",
+      title: function (n) { return n ? n + " lädt dich zu HeartDistance ein" : "Du bist zu HeartDistance eingeladen"; },
+      lead: "Fotos und die Distanz zwischen euch – direkt auf eurem Home-Bildschirm.",
+      codeLabel: "Euer Code", getApp: "Code kopieren & App laden", openApp: "Ich habe HeartDistance schon",
+      copied: "Code kopiert ✓",
+      steps: ["<b>HeartDistance laden</b> – kostenlos.", "Öffnen und <b>„Ich habe einen Code“</b> tippen.", "<b>Einfügen</b> tippen – und ihr seid verbunden."],
+      plain: "HeartDistance laden", privacy: "Datenschutz", docTitle: "HeartDistance – du bist eingeladen",
+      androidSoon: "HeartDistance für Android ist bei Google Play in Prüfung und kommt in wenigen Tagen. Heb diesen Link auf: Dann führt dich der Knopf direkt dorthin.",
+      androidSoonBtn: "Android-Version kommt bald"
+    },
+    fr: {
+      whisper: "un fil t'attend",
+      title: function (n) { return n ? n + " t'invite sur HeartDistance" : "Tu es invité·e sur HeartDistance"; },
+      lead: "Ses photos et la distance entre vous, directement sur ton écran d'accueil.",
+      codeLabel: "Votre code", getApp: "Copier le code et obtenir l'app", openApp: "J'ai déjà HeartDistance",
+      copied: "Code copié ✓",
+      steps: ["<b>Télécharge HeartDistance</b> — c'est gratuit.", "Ouvre-la et touche <b>« J'ai un code »</b>.", "Touche <b>Coller</b> — et vous êtes reliés."],
+      plain: "Obtenir HeartDistance", privacy: "Confidentialité", docTitle: "HeartDistance — tu es invité·e",
+      androidSoon: "HeartDistance pour Android est en cours de validation sur Google Play et arrive dans quelques jours. Garde ce lien : ce bouton t'y mènera directement.",
+      androidSoonBtn: "Version Android bientôt disponible"
+    },
+    es: {
+      whisper: "un hilo te está esperando",
+      title: function (n) { return n ? n + " te invitó a HeartDistance" : "Te han invitado a HeartDistance"; },
+      lead: "Sus fotos y la distancia entre ustedes, directo en tu pantalla de inicio.",
+      codeLabel: "Su código", getApp: "Copiar código y descargar la app", openApp: "Ya tengo HeartDistance",
+      copied: "Código copiado ✓",
+      steps: ["<b>Descarga HeartDistance</b>: es gratis.", "Ábrela y toca <b>«Tengo un código»</b>.", "Toca <b>Pegar</b> y quedarán conectados."],
+      plain: "Descargar HeartDistance", privacy: "Privacidad", docTitle: "HeartDistance: te invitaron",
+      androidSoon: "HeartDistance para Android está en revisión en Google Play y llegará en pocos días. Guarda este enlace: entonces este botón te llevará directo.",
+      androidSoonBtn: "Versión para Android muy pronto"
+    },
+    pt: {
+      whisper: "um fio está esperando por você",
+      title: function (n) { return n ? n + " te convidou para o HeartDistance" : "Você foi convidado para o HeartDistance"; },
+      lead: "As fotos e a distância entre vocês, direto na sua tela de início.",
+      codeLabel: "Código de vocês", getApp: "Copiar código e baixar o app", openApp: "Já tenho o HeartDistance",
+      copied: "Código copiado ✓",
+      steps: ["<b>Baixe o HeartDistance</b> — é grátis.", "Abra e toque em <b>“Tenho um código”</b>.", "Toque em <b>Colar</b> — e vocês estão conectados."],
+      plain: "Baixar o HeartDistance", privacy: "Privacidade", docTitle: "HeartDistance — você foi convidado",
+      androidSoon: "O HeartDistance para Android está em análise no Google Play e chega em poucos dias. Guarde este link: depois este botão leva você direto para lá.",
+      androidSoonBtn: "Versão Android em breve"
+    },
+    it: {
+      whisper: "un filo ti sta aspettando",
+      title: function (n) { return n ? n + " ti ha invitato su HeartDistance" : "Sei stato invitato su HeartDistance"; },
+      lead: "Le sue foto e la distanza tra voi, direttamente nella tua schermata Home.",
+      codeLabel: "Il vostro codice", getApp: "Copia il codice e scarica l'app", openApp: "Ho già HeartDistance",
+      copied: "Codice copiato ✓",
+      steps: ["<b>Scarica HeartDistance</b>: è gratis.", "Aprila e tocca <b>«Ho un codice»</b>.", "Tocca <b>Incolla</b> e siete collegati."],
+      plain: "Scarica HeartDistance", privacy: "Privacy", docTitle: "HeartDistance: sei stato invitato",
+      androidSoon: "HeartDistance per Android è in revisione su Google Play e arriverà tra pochi giorni. Conserva questo link: poi questo pulsante ti porterà lì.",
+      androidSoonBtn: "Versione Android in arrivo"
+    }
   };
+  var t = T[lang] || T.en;
+  var STORE = android ? PLAY + (ALPHABET.test(code) ? "&referrer=" + encodeURIComponent("code=" + code) : "") : APP_STORE;
 
   function set(id, text) { document.getElementById(id).textContent = text; }
-  document.documentElement.lang = de ? "de" : "en";
+  document.documentElement.lang = T[lang] ? lang : "en";
   document.title = t.docTitle;
   set("whisper", t.whisper);
-  set("title", t.title);
+  set("title", t.title(name));
   set("lead", t.lead);
   set("privacy", t.privacy);
 
@@ -188,6 +230,11 @@
     document.getElementById("withCode").classList.add("hidden");
     document.getElementById("withoutCode").classList.remove("hidden");
     set("getAppPlain", t.plain);
+    document.getElementById("getAppPlain").href = STORE;
+    if (android && !ANDROID_LIVE) {
+      set("getAppPlain", t.androidSoonBtn);
+      document.getElementById("getAppPlain").removeAttribute("href");
+    }
     return;
   }
 
@@ -199,10 +246,21 @@
   for (var i = 0; i < steps.length; i++) steps[i].innerHTML = t.steps[i];
 
   document.getElementById("openApp").href = "heartdistance://pair?code=" + code;
+  document.getElementById("getApp").href = STORE;
+
+  if (android && !ANDROID_LIVE) {
+    var btn = document.getElementById("getApp");
+    btn.textContent = t.androidSoonBtn;
+    btn.removeAttribute("href");
+    btn.style.opacity = "0.6";
+    set("androidNote", t.androidSoon);
+    document.getElementById("androidNote").classList.remove("hidden");
+    return;
+  }
 
   document.getElementById("getApp").addEventListener("click", function (event) {
     event.preventDefault();
-    function go() { location.href = APP_STORE; }
+    function go() { location.href = STORE; }
     var done = function () {
       set("toast", t.copied);
       setTimeout(go, 650);

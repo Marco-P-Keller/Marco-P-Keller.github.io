@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.connexa.heartdistance",
+      "sha256_cert_fingerprints": ["41:DC:0C:7F:77:32:07:D0:67:7C:E8:48:0E:07:02:DB:27:A6:B7:05:11:0C:C8:59:EF:85:D9:FF:59:84:26:82"]
+    }
+  }
+]
