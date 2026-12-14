@@ -96,7 +96,7 @@
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid var(--hairline);
   }
-  ol { text-align: left; margin: 22px 4px 0; padding-left: 22px; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+  ol { text-align: start; margin: 22px 4px 0; padding-left: 22px; color: var(--text-2); font-size: 15px; line-height: 1.55; }
   ol b { color: var(--text); font-weight: 700; }
   .toast { min-height: 22px; margin-top: 12px; font-size: 14px; color: var(--soft); }
   footer { margin-top: 28px; font-size: 12px; color: rgba(252, 212, 224, 0.65); }
@@ -213,6 +213,61 @@
       plain: "Scarica HeartDistance", privacy: "Privacy", docTitle: "HeartDistance: sei stato invitato",
       androidSoon: "HeartDistance per Android è in revisione su Google Play e arriverà tra pochi giorni. Conserva questo link: poi questo pulsante ti porterà lì.",
       androidSoonBtn: "Versione Android in arrivo"
+    },
+    nl: {
+      whisper: "er wacht een draad op je",
+      title: function (n) { return n ? n + " nodigt je uit voor HeartDistance" : "Je bent uitgenodigd voor HeartDistance"; },
+      lead: "Hun foto's en de afstand tussen jullie, direct op je beginscherm.",
+      codeLabel: "Jullie code", getApp: "Code kopiëren en app downloaden", openApp: "Ik heb HeartDistance al",
+      copied: "Code gekopieerd ✓",
+      steps: ["<b>Download HeartDistance</b>, het is gratis.", "Open de app en tik op <b>‘Ik heb een code’</b>.", "Tik op <b>Plak</b> en jullie zijn verbonden."],
+      plain: "HeartDistance downloaden", privacy: "Privacy", docTitle: "HeartDistance: je bent uitgenodigd",
+      androidSoon: "HeartDistance voor Android wordt nu beoordeeld door Google Play en komt over een paar dagen. Bewaar deze link: dan brengt deze knop je er direct heen.",
+      androidSoonBtn: "Android-versie komt binnenkort"
+    },
+    pl: {
+      whisper: "czeka na ciebie nić",
+      title: function (n) { return n ? n + " zaprasza cię do HeartDistance" : "Masz zaproszenie do HeartDistance"; },
+      lead: "Jej lub jego zdjęcia i odległość między wami, prosto na ekranie początkowym.",
+      codeLabel: "Wasz kod", getApp: "Skopiuj kod i pobierz aplikację", openApp: "Mam już HeartDistance",
+      copied: "Kod skopiowany ✓",
+      steps: ["<b>Pobierz HeartDistance</b>, jest za darmo.", "Otwórz i stuknij <b>„Mam kod”</b>.", "Stuknij <b>Wklej</b> i jesteście połączeni."],
+      plain: "Pobierz HeartDistance", privacy: "Prywatność", docTitle: "HeartDistance: masz zaproszenie",
+      androidSoon: "HeartDistance na Androida jest w trakcie weryfikacji w Google Play i pojawi się za kilka dni. Zachowaj ten link: wtedy ten przycisk zaprowadzi cię prosto tam.",
+      androidSoonBtn: "Wersja na Androida wkrótce"
+    },
+    tr: {
+      whisper: "bir ip seni bekliyor",
+      title: function (n) { return n ? n + " seni HeartDistance'a davet etti" : "HeartDistance'a davet edildin"; },
+      lead: "Sevdiğinin fotoğrafları ve aranızdaki mesafe, doğrudan ana ekranında.",
+      codeLabel: "Kodunuz", getApp: "Kodu kopyala ve uygulamayı indir", openApp: "HeartDistance zaten bende var",
+      copied: "Kod kopyalandı ✓",
+      steps: ["<b>HeartDistance'ı indir</b>, ücretsiz.", "Uygulamayı aç ve <b>“Kodum var”</b>a dokun.", "<b>Yapıştır</b>a dokun, artık bağlısınız."],
+      plain: "HeartDistance'ı indir", privacy: "Gizlilik", docTitle: "HeartDistance: davet edildin",
+      androidSoon: "HeartDistance'ın Android sürümü Google Play'de inceleniyor ve birkaç gün içinde yayında olacak. Bu bağlantıyı sakla: o zaman bu düğme seni doğrudan oraya götürür.",
+      androidSoonBtn: "Android sürümü yakında"
+    },
+    ru: {
+      whisper: "тебя ждёт нить",
+      title: function (n) { return n ? n + " приглашает тебя в HeartDistance" : "Тебя пригласили в HeartDistance"; },
+      lead: "Фото твоего человека и расстояние между вами прямо на экране «Домой».",
+      codeLabel: "Ваш код", getApp: "Скопировать код и скачать приложение", openApp: "У меня уже есть HeartDistance",
+      copied: "Код скопирован ✓",
+      steps: ["<b>Скачай HeartDistance</b>, это бесплатно.", "Открой и нажми <b>«У меня есть код»</b>.", "Нажми <b>Вставить</b>, и вы связаны."],
+      plain: "Скачать HeartDistance", privacy: "Конфиденциальность", docTitle: "HeartDistance: тебя пригласили",
+      androidSoon: "HeartDistance для Android проходит проверку в Google Play и появится через несколько дней. Сохрани эту ссылку: тогда эта кнопка приведёт тебя прямо туда.",
+      androidSoonBtn: "Версия для Android скоро"
+    },
+    he: {
+      whisper: "חוט מחכה לך",
+      title: function (n) { return n ? n + " מזמינ/ה אותך ל־HeartDistance" : "הוזמנת ל־HeartDistance"; },
+      lead: "התמונות של האדם שלך והמרחק ביניכם, ישר במסך הבית.",
+      codeLabel: "הקוד שלכם", getApp: "העתקת הקוד והורדת האפליקציה", openApp: "כבר יש לי HeartDistance",
+      copied: "הקוד הועתק ✓",
+      steps: ["<b>מורידים את HeartDistance</b>, זה בחינם.", "פותחים ומקישים על <b>״יש לי קוד״</b>.", "מקישים על <b>הדבק</b> ואתם מחוברים."],
+      plain: "הורדת HeartDistance", privacy: "פרטיות", docTitle: "HeartDistance: הוזמנת",
+      androidSoon: "HeartDistance לאנדרואיד נמצאת בבדיקה ב־Google Play ותגיע בעוד כמה ימים. כדאי לשמור את הקישור: אז הכפתור הזה יוביל לשם ישירות.",
+      androidSoonBtn: "גרסת אנדרואיד בקרוב"
     }
   };
   var t = T[lang] || T.en;
@@ -220,6 +275,7 @@
 
   function set(id, text) { document.getElementById(id).textContent = text; }
   document.documentElement.lang = T[lang] ? lang : "en";
+  document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
   document.title = t.docTitle;
   set("whisper", t.whisper);
   set("title", t.title(name));
