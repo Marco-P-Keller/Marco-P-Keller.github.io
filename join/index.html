@@ -118,6 +118,7 @@
     <a class="btn primary" id="getApp" href="https://apps.apple.com/app/id6754918119">Copy code &amp; get the app</a>
     <a class="btn ghost" id="openApp" href="#">I already have HeartDistance</a>
     <p class="note hidden" id="androidNote"></p>
+    <p class="note hidden" id="stores"><a href="https://apps.apple.com/app/id6754918119" id="storeIos">App Store (iPhone)</a> · <a href="https://play.google.com/store/apps/details?id=com.connexa.heartdistance" id="storeAndroid">Google Play (Android)</a></p>
     <div class="toast" id="toast" aria-live="polite"></div>
     <ol id="steps">
       <li><b>Get HeartDistance</b> — it's free.</li>
@@ -142,9 +143,10 @@
   var params = new URLSearchParams(location.search);
   var code = (params.get("c") || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
   var name = (params.get("n") || "").trim().slice(0, 20);
-  var ANDROID_LIVE = false; // true, sobald HeartDistance bei Google Play veröffentlicht ist
+  var ANDROID_LIVE = true; // seit 16.12.2026 bei Google Play
   var PLAY = "https://play.google.com/store/apps/details?id=com.connexa.heartdistance";
   var android = /Android/i.test(navigator.userAgent || "");
+  var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var lang = (navigator.language || "en").toLowerCase().slice(0, 2);
 
   var T = {
@@ -271,7 +273,11 @@
     }
   };
   var t = T[lang] || T.en;
-  var STORE = android ? PLAY + (ALPHABET.test(code) ? "&referrer=" + encodeURIComponent("code=" + code) : "") : APP_STORE;
+  // The Play referrer carries the code into the fresh install (the app reads it
+  // through the Install Referrer API) and utm_* tags for Play Console's reports.
+  var REFERRER = "utm_source=invite&utm_medium=join&utm_campaign=" + (ALPHABET.test(code) ? "code" : "plain") + (ALPHABET.test(code) ? "&code=" + code : "");
+  var PLAY_LINK = PLAY + "&referrer=" + encodeURIComponent(REFERRER);
+  var STORE = android ? PLAY_LINK : APP_STORE;
 
   function set(id, text) { document.getElementById(id).textContent = text; }
   document.documentElement.lang = T[lang] ? lang : "en";
@@ -281,6 +287,13 @@
   set("title", t.title(name));
   set("lead", t.lead);
   set("privacy", t.privacy);
+  // Neither iPhone nor Android (a computer): offer both stores.
+  if (!ios && !android) {
+    document.getElementById("storeAndroid").href = PLAY_LINK;
+    var stores = document.getElementById("stores");
+    stores.classList.remove("hidden");
+    (ALPHABET.test(code) ? document.getElementById("withCode") : document.getElementById("withoutCode")).appendChild(stores);
+  }
 
   if (!ALPHABET.test(code)) {
     document.getElementById("withCode").classList.add("hidden");
